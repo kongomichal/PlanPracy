@@ -72,7 +72,6 @@ const App = {
     if (typeof ProjectPools !== 'undefined') {
       ProjectPools.render();
     }
-    Calendar.render();
     Items.render();
     People.render();
     Hours.render();
@@ -93,7 +92,6 @@ const App = {
     if (typeof ProjectPools !== 'undefined') {
       ProjectPools.init();
     }
-    Calendar.init();
     DayEditor.init();
     Menu.init();
     JobView.init();

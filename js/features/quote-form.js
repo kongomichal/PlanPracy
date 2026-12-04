@@ -185,7 +185,7 @@ const QuoteForm = {
     if (!listEl) return;
 
     if (!list.length) {
-      listEl.innerHTML = '<div class="cal-archive-empty">Brak zapisanych formularzy wycen w bazie. Wypełnij formularz i kliknij „💾 Zapisz w bazie”.</div>';
+      listEl.innerHTML = '<div style="text-align:center;color:#64748b;padding:24px 12px;font-size:14px;">Brak zapisanych formularzy wycen w bazie. Wypełnij formularz i kliknij „💾 Zapisz w bazie”.</div>';
     } else {
       listEl.innerHTML = list.map(q => {
         const dateStr = q.date || '';

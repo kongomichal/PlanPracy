@@ -14,15 +14,15 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="description" content="Muraven – prosty plan pracy, rejestracja godzin i przypomnienia.">
   <title>Muraven – Plan pracy</title>
-  <link rel="stylesheet" href="css/base.css?v=32">
-  <link rel="stylesheet" href="css/layout.css?v=32">
-  <link rel="stylesheet" href="css/components.css?v=32">
-  <link rel="stylesheet" href="css/modals.css?v=32">
-  <link rel="stylesheet" href="css/jobs.css?v=32">
-  <link rel="stylesheet" href="css/dashboard.css?v=32">
-  <link rel="stylesheet" href="css/reminders.css?v=32">
-  <link rel="stylesheet" href="css/hours.css?v=32">
-  <link rel="stylesheet" href="css/quote.css?v=32">
+  <link rel="stylesheet" href="css/base.css?v=33">
+  <link rel="stylesheet" href="css/layout.css?v=33">
+  <link rel="stylesheet" href="css/components.css?v=33">
+  <link rel="stylesheet" href="css/modals.css?v=33">
+  <link rel="stylesheet" href="css/jobs.css?v=33">
+  <link rel="stylesheet" href="css/dashboard.css?v=33">
+  <link rel="stylesheet" href="css/reminders.css?v=33">
+  <link rel="stylesheet" href="css/hours.css?v=33">
+  <link rel="stylesheet" href="css/quote.css?v=33">
 </head>
 <body>
 
@@ -68,9 +68,12 @@
 
   <main class="page">
 
-    <!-- ============ 1. EKRAN GŁÓWNY (3 KAFELKI NA GÓRZE + KALENDARZ MIESIĘCZNY PONIŻEJ) ============ -->
+    <!-- ============ 1. EKRAN GŁÓWNY ============ -->
     <section id="view-dashboard" class="view active">
       <div class="dashboard-container">
+        <!-- POLE PRZYPOMNIEŃ Z LISTY „WYŚWIETLANE” NAD WSZYSTKIMI OKIENKAMI -->
+        <div id="dashVisibleRemindersBox"></div>
+
         <div class="dashboard-grid">
           <!-- KAFELEK 1: DODAJ GODZINY -->
           <div class="dash-card" data-nav="hours">
@@ -298,38 +301,56 @@
       </div>
     </section>
 
-    <!-- ============ 4. MODUŁ PRZYPOMNIENIA (iCloud Reminders style) ============ -->
+    <!-- ============ 4. MODUŁ PRZYPOMNIENIA (2 STAŁE LISTY: WYŚWIETLANE / NIE WYŚWIETLANE) ============ -->
     <section id="view-reminders" class="view">
-      <div class="reminders-wrap">
+      <div class="reminders-wrap reminders-wrap-wide">
         <div class="reminders-head">
           <h2>Przypomnienia</h2>
         </div>
 
-        <!-- Pasek sekcji (kategorii) -->
-        <div id="remindersSectionsBar" class="rem-sections-bar"></div>
+        <!-- Dwie stałe listy wyświetlane jednocześnie obok siebie -->
+        <div class="rem-two-cols">
+          <!-- LISTA 1: WYŚWIETLANE -->
+          <div class="reminders-card rem-card-visible">
+            <div class="rem-card-header">
+              <div class="rem-card-title-wrap">
+                <span class="rem-sec-dot-lg" style="background:#2563eb;"></span>
+                <div>
+                  <h3>Wyświetlane</h3>
+                  <div class="rem-card-sub">Widoczne nad wszystkimi okienkami na pulpicie głównym</div>
+                </div>
+              </div>
+              <span class="rem-col-count rem-col-count-blue" id="remVisibleCount">0</span>
+            </div>
 
-        <!-- Główna karta z zadaniami -->
-        <div class="reminders-card">
-          <div class="rem-card-header">
-            <div class="rem-card-title-wrap">
-              <span id="remindersSectionDot" class="rem-sec-dot-lg" hidden></span>
-              <h3 id="remindersSectionTitle">Wszystkie przypomnienia</h3>
-            </div>
-            <div id="remindersSectionActions" class="rem-sec-actions" hidden>
-              <button type="button" id="editCurSecBtn" class="btn small" title="Edytuj nazwę i kolor tej listy">✏️ Zmień nazwę</button>
-              <button type="button" id="deleteCurSecBtn" class="btn small danger" title="Usuń tę listę">🗑️ Usuń listę</button>
-            </div>
+            <form id="remAddFormVisible" class="rem-add-form" data-rem-add-sec="sec-visible">
+              <input type="text" id="remAddInputVisible" class="rem-add-input" placeholder="+ Dodaj przypomnienie do „Wyświetlane”..." autocomplete="off">
+              <button type="submit" class="btn primary">Dodaj</button>
+            </form>
+
+            <div id="remindersListVisible" class="rem-list"></div>
           </div>
 
-          <!-- Szybkie dodawanie nowego przypomnienia -->
-          <form id="remAddForm" class="rem-add-form">
-            <select id="remAddSecSelect" class="rem-add-sec-select" hidden title="Wybierz listę docelową"></select>
-            <input type="text" id="remAddInput" class="rem-add-input" placeholder="+ Dodaj nowe przypomnienie... (Wpisz treść i naciśnij Enter)">
-            <button type="submit" class="btn primary">Dodaj</button>
-          </form>
+          <!-- LISTA 2: NIE WYŚWIETLANE -->
+          <div class="reminders-card rem-card-hidden">
+            <div class="rem-card-header">
+              <div class="rem-card-title-wrap">
+                <span class="rem-sec-dot-lg" style="background:#64748b;"></span>
+                <div>
+                  <h3>Nie wyświetlane</h3>
+                  <div class="rem-card-sub">Ukryte na pulpicie głównym</div>
+                </div>
+              </div>
+              <span class="rem-col-count" id="remHiddenCount">0</span>
+            </div>
 
-          <!-- Lista aktywnych zadań (z podzadaniami) -->
-          <div id="remindersActiveList" class="rem-list"></div>
+            <form id="remAddFormHidden" class="rem-add-form" data-rem-add-sec="sec-hidden">
+              <input type="text" id="remAddInputHidden" class="rem-add-input" placeholder="+ Dodaj przypomnienie do „Nie wyświetlane”..." autocomplete="off">
+              <button type="submit" class="btn primary">Dodaj</button>
+            </form>
+
+            <div id="remindersListHidden" class="rem-list"></div>
+          </div>
         </div>
 
         <!-- Sekcja Archiwum -->
@@ -785,39 +806,6 @@
     </div>
   </div>
 
-  <!-- ============ EDYCJA / DODAWANIE LISTY PRZYPOMNIEŃ ============ -->
-  <div id="remSectionModal" class="modal">
-    <div class="modal-box small-box">
-      <div class="modal-head">
-        <h2 id="remSecModalTitle">Edytuj listę przypomnień</h2>
-        <button type="button" class="btn icon" data-close aria-label="Zamknij">✕</button>
-      </div>
-      <form id="remSectionForm">
-        <div class="modal-body">
-          <input type="hidden" id="remSecId">
-
-          <div class="form-group" style="margin-bottom: 16px;">
-            <label for="remSecNameInput">Nazwa listy</label>
-            <input type="text" id="remSecNameInput" placeholder="np. Materiały, Zakupy, Ekipa Sławka" required autocomplete="off">
-          </div>
-
-          <div class="form-group" style="margin-bottom: 8px;">
-            <label>Kolor listy</label>
-            <div id="remSecColorsPicker" class="rem-colors-picker"></div>
-          </div>
-        </div>
-
-        <div class="modal-foot">
-          <button type="button" id="remSecModalDeleteBtn" class="btn danger" hidden>Usuń tę listę</button>
-          <div class="row">
-            <button type="button" class="btn" data-close>Anuluj</button>
-            <button type="submit" class="btn primary">Zapisz</button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <!-- Karta podglądu po najechaniu na kafelek -->
   <div id="hoverCard" class="hover-card" hidden></div>
 
@@ -879,21 +867,21 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/core/firebase-config.js?v=32"></script>
-  <script src="js/core/utils.js?v=32"></script>
-  <script src="js/core/sample-data.js?v=32"></script>
-  <script src="js/core/storage.js?v=32"></script>
-  <script src="js/features/auth.js?v=32"></script>
-  <script src="js/features/plan.js?v=32"></script>
-  <script src="js/features/project-pools.js?v=32"></script>
-  <script src="js/features/day-editor.js?v=32"></script>
-  <script src="js/features/items.js?v=32"></script>
-  <script src="js/features/people.js?v=32"></script>
-  <script src="js/features/hours.js?v=32"></script>
-  <script src="js/features/reminders.js?v=32"></script>
-  <script src="js/features/quote-form.js?v=32"></script>
-  <script src="js/features/job-view.js?v=32"></script>
-  <script src="js/features/menu.js?v=32"></script>
-  <script src="js/main.js?v=32"></script>
+  <script src="js/core/firebase-config.js?v=33"></script>
+  <script src="js/core/utils.js?v=33"></script>
+  <script src="js/core/sample-data.js?v=33"></script>
+  <script src="js/core/storage.js?v=33"></script>
+  <script src="js/features/auth.js?v=33"></script>
+  <script src="js/features/plan.js?v=33"></script>
+  <script src="js/features/project-pools.js?v=33"></script>
+  <script src="js/features/day-editor.js?v=33"></script>
+  <script src="js/features/items.js?v=33"></script>
+  <script src="js/features/people.js?v=33"></script>
+  <script src="js/features/hours.js?v=33"></script>
+  <script src="js/features/reminders.js?v=33"></script>
+  <script src="js/features/quote-form.js?v=33"></script>
+  <script src="js/features/job-view.js?v=33"></script>
+  <script src="js/features/menu.js?v=33"></script>
+  <script src="js/main.js?v=33"></script>
 </body>
 </html>

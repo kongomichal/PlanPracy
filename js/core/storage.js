@@ -63,11 +63,8 @@ const Store = {
 
       this.data = this.normalize(raw);
 
-      if (cloudReminders && Array.isArray(cloudReminders.sections)) {
-        this.reminders = {
-          sections: cloudReminders.sections,
-          items: Array.isArray(cloudReminders.items) ? cloudReminders.items : []
-        };
+      if (cloudReminders && (Array.isArray(cloudReminders.sections) || Array.isArray(cloudReminders.items))) {
+        this.reminders = this.normalizeReminders(cloudReminders);
         localStorage.setItem(this.REMINDERS_KEY, JSON.stringify(this.reminders));
       } else if (!cloudReminders && this.reminders && firebase.auth && firebase.auth().currentUser) {
         // Jeśli baza w chmurze nie ma jeszcze _reminders, wyślij obecne lokalne
@@ -235,28 +232,36 @@ const Store = {
     }
   },
 
+  FIXED_REMINDER_SECTIONS: [
+    { id: 'sec-visible', name: 'Wyświetlane', color: '#2563eb' },
+    { id: 'sec-hidden', name: 'Nie wyświetlane', color: '#64748b' }
+  ],
+
+  normalizeReminders(raw) {
+    const fixed = this.FIXED_REMINDER_SECTIONS.map(s => ({ ...s }));
+    const rawItems = Array.isArray(raw?.items) ? raw.items : [];
+    const items = rawItems.map(item => {
+      if (!item || typeof item !== 'object') return null;
+      const secId = (item.sectionId === 'sec-hidden') ? 'sec-hidden' : 'sec-visible';
+      return {
+        ...item,
+        sectionId: secId
+      };
+    }).filter(Boolean);
+    return { sections: fixed, items };
+  },
+
   defaultReminders() {
-    return {
-      sections: [
-        { id: 'sec-general', name: 'Ogólne', color: '#2563eb' },
-        { id: 'sec-sites', name: 'Budowy', color: '#ea580c' },
-        { id: 'sec-materials', name: 'Materiały i zakupy', color: '#16a34a' }
-      ],
-      items: [
-        { id: 'rem-1', sectionId: 'sec-sites', text: 'Sprawdzić rusztowanie na budowie Tefra', done: false, parentId: null, createdAt: Date.now() },
-        { id: 'rem-2', sectionId: 'sec-sites', text: 'Zrobić odbiór techniczny poziomów', done: false, parentId: 'rem-1', createdAt: Date.now() },
-        { id: 'rem-3', sectionId: 'sec-materials', text: 'Zamówić fugi i taśmy zbrojące', done: false, parentId: null, createdAt: Date.now() }
-      ]
-    };
+    return this.normalizeReminders({
+      items: []
+    });
   },
 
   loadReminders() {
     try {
       const raw = localStorage.getItem(this.REMINDERS_KEY);
       if (raw) {
-        this.reminders = JSON.parse(raw);
-        if (!Array.isArray(this.reminders.sections)) this.reminders.sections = [];
-        if (!Array.isArray(this.reminders.items)) this.reminders.items = [];
+        this.reminders = this.normalizeReminders(JSON.parse(raw));
         return this.reminders;
       }
     } catch (e) { console.error('Błąd odczytu przypomnień', e); }
@@ -762,7 +767,7 @@ const Store = {
     if (parsed.days) {
       this.replaceAll(this.normalize(parsed.days));
       if (parsed.reminders) {
-        this.reminders = parsed.reminders;
+        this.reminders = this.normalizeReminders(parsed.reminders);
         this.saveReminders();
       }
       if (parsed.projectsMeta) {

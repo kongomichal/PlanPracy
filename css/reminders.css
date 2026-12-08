@@ -98,6 +98,7 @@
 /* Formularz szybkiego dodawania zadania */
 .rem-add-form {
   display: flex;
+  align-items: stretch;
   gap: 8px;
   margin-bottom: 16px;
 }
@@ -105,9 +106,15 @@
   flex: 1;
   min-width: 0;
   padding: 10px 13px;
-  font-size: 15px;
+  font-size: 16px; /* 16px zapobiega automatycznemu przybliżaniu ekranu na iOS */
+  min-height: 44px;
   border: 1px solid var(--line);
   border-radius: 10px;
+}
+.rem-add-form button[type="submit"] {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 16px;
 }
 
 /* Pojedynczy element przypomnienia */
@@ -118,9 +125,10 @@
 
 .rem-item {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
-  gap: 11px;
-  padding: 10px 8px;
+  gap: 8px 11px;
+  padding: 11px 8px;
   border-bottom: 1px solid #f1f5f9;
   transition: background 0.15s ease;
   border-radius: 8px;
@@ -146,6 +154,7 @@
   color: transparent;
   transition: all 0.15s ease;
   padding: 0;
+  flex-shrink: 0;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
@@ -162,21 +171,25 @@
   color: #ffffff;
 }
 
-/* Kolumna z tekstem */
+/* Kolumna z tekstem — zawsze czytelna, nie zwęża się do wąskiego paska */
 .rem-content-col {
-  flex: 1;
+  flex: 1 1 200px;
   min-width: 0;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 6px 10px;
+  padding-top: 2px;
 }
 
 .rem-text {
   font-size: 15px;
+  line-height: 1.45;
   font-weight: 500;
   color: #1e293b;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
+  width: 100%;
 }
 
 /* Plakietka listy w archiwum */
@@ -382,19 +395,19 @@
 
 .dash-rem-row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 10px;
   background: #ffffff;
   border: 1px solid #e9d5ff;
   border-radius: 10px;
-  padding: 9px 12px;
+  padding: 10px 12px;
 }
 
 .dash-rem-chk {
-  width: 22px;
-  height: 22px;
-  min-width: 22px;
-  margin-top: 0;
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  margin-top: 1px;
   border-color: #a855f7;
 }
 .dash-rem-chk:hover {
@@ -403,10 +416,14 @@
 }
 
 .dash-rem-text {
-  font-size: 14.5px;
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.42;
   font-weight: 600;
   color: #1e293b;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 .dash-rem-sublist {
@@ -438,7 +455,7 @@
   padding: 10px 14px;
 }
 
-/* Dostosowania mobilne */
+/* Dostosowania mobilne — pełna szerokość tekstu przypomnienia, przyciski poniżej */
 @media (max-width: 900px) {
   .rem-two-cols {
     grid-template-columns: 1fr;
@@ -446,7 +463,7 @@
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 720px) {
   .reminders-card {
     padding: 14px;
     border-radius: 14px;
@@ -459,19 +476,56 @@
     padding: 12px 14px;
     margin-bottom: 14px;
   }
+  .dash-rem-sublist {
+    margin-left: 14px;
+    padding-left: 8px;
+  }
   .rem-nested {
     margin-left: 12px;
     padding-left: 8px;
   }
   .rem-item {
-    gap: 9px;
-    padding: 9px 4px;
+    gap: 8px 10px;
+    padding: 12px 4px;
     flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .rem-content-col {
+    flex: 1 1 calc(100% - 40px);
+    max-width: calc(100% - 40px);
+  }
+  .rem-text {
+    font-size: 15.5px;
   }
   .rem-item-actions {
+    width: 100%;
+    padding-left: 36px;
+    justify-content: flex-start;
+    gap: 8px;
+    margin-top: 2px;
     opacity: 1 !important;
   }
+  .rem-move-btn,
+  .rem-add-sub-btn {
+    min-height: 36px;
+    padding: 6px 11px;
+    font-size: 13px;
+  }
+  .rem-remove-btn {
+    margin-left: auto;
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    min-height: 36px;
+  }
+  .rem-item-done .rem-content-col {
+    flex: 1 1 calc(100% - 40px);
+    max-width: calc(100% - 40px);
+  }
+  .rem-item-done .muted.small {
+    padding-left: 36px;
+  }
   .rem-add-form {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
   }
 }

@@ -59,8 +59,6 @@ const ProjectPools = {
       statusPillHtml = `<span class="ppool-head-pill red">⚠️ Przekroczono pulę w ${overCount} ${plural(overCount, 'projekcie', 'projektach', 'projektach')}</span>`;
     } else if (withPoolCount > 0) {
       statusPillHtml = `<span class="ppool-head-pill green">Wszystkie mieszczą się w puli godzin</span>`;
-    } else {
-      statusPillHtml = `<span class="ppool-head-pill slate">Kliknij „✎ Pula RBH”, aby wprowadzić ręcznie limit godzin</span>`;
     }
 
     const rowsHtml = rowsData.map(r => {
@@ -69,18 +67,18 @@ const ProjectPools = {
 
       const leftBadge = r.hasPool
         ? `<div class="ppool-col-target" style="color:${colHex};">🎯 Pula: ${this.fmt(r.usedRbh)} RBH / ${this.fmt(r.poolRbh)} RBH</div>`
-        : `<div class="ppool-col-target unset">⏱️ Wpisano: ${this.fmt(r.usedRbh)} RBH / <span class="muted">brak puli</span></div>`;
+        : `<div class="ppool-col-target unset">⏱️ Wpisano: ${this.fmt(r.usedRbh)} RBH</div>`;
 
       let subLine = '';
       if (!r.hasPool) {
-        subLine = `Wpisane godziny: <b>${this.fmt(r.liveRbh)} RBH</b>${r.carriedRbh > 0 ? ` (+ z poprzednich tyg.: <b>${this.fmt(r.carriedRbh)} RBH</b>)` : ''} · <span style="color:#2563eb; font-weight:700;">Ustaw ręcznie pulę projektu →</span>`;
+        subLine = `Wpisane godziny: <b>${this.fmt(r.liveRbh)} RBH</b>${r.carriedRbh > 0 ? ` <span class="muted">(+ wcześniejsze: ${this.fmt(r.carriedRbh)}h)</span>` : ''}`;
       } else if (r.remRbh >= 0) {
-        subLine = `W zapasie do końca: <b>${this.fmt(r.remRbh)} RBH (${r.remPct}% puli)</b> · Pula wprowadzona ręcznie: <b>${this.fmt(r.poolRbh)} RBH</b>`;
+        subLine = `W zapasie: <b>${this.fmt(r.remRbh)} RBH (${r.remPct}%)</b>`;
         if (r.carriedRbh > 0) {
           subLine += ` <span class="muted">(bieżące: ${this.fmt(r.liveRbh)}h + wcześniejsze: ${this.fmt(r.carriedRbh)}h)</span>`;
         }
       } else {
-        subLine = `<b style="color:#dc2626;">Przekroczono pulę o +${this.fmt(Math.abs(r.remRbh))} RBH!</b> · Pula wprowadzona ręcznie: <b>${this.fmt(r.poolRbh)} RBH</b>`;
+        subLine = `<b style="color:#dc2626;">Przekroczono pulę o +${this.fmt(Math.abs(r.remRbh))} RBH!</b>`;
       }
 
       const sliderMax = Math.max(200, Math.ceil((r.poolRbh || r.usedRbh || 40) * 1.6 / 10) * 10);
@@ -96,8 +94,8 @@ const ProjectPools = {
             </div>
             <div class="ppool-rem-caption" style="color:${r.remRbh >= 0 ? '#15803d' : '#dc2626'};">
               ${r.remRbh >= 0
-                ? `Zostało w zapasie: ${r.remPct}% (${this.fmt(r.remRbh)} RBH)`
-                : `Przekroczono limit o +${this.fmt(Math.abs(r.remRbh))} RBH (${r.rawPct}%)`}
+                ? `Zostało: ${r.remPct}% (${this.fmt(r.remRbh)} RBH)`
+                : `Przekroczono o +${this.fmt(Math.abs(r.remRbh))} RBH (${r.rawPct}%)`}
             </div>
           </div>`
         : `
@@ -106,9 +104,8 @@ const ProjectPools = {
               <div class="ppool-bar-track">
                 <div class="ppool-bar-fill" style="width:0%; background:#94a3b8;"></div>
               </div>
-              <strong class="ppool-used-label muted">Brak limitu</strong>
+              <strong class="ppool-used-label muted">—</strong>
             </div>
-            <div class="ppool-rem-caption muted">Wprowadź ręcznie pulę godzin dla tej budowy</div>
           </div>`;
 
       const editorDrawer = isEditing
@@ -116,7 +113,7 @@ const ProjectPools = {
           <div class="ppool-editor-drawer" data-ppool-editor="${esc(r.name)}">
             <div class="ppool-editor-grid">
               <div class="ppool-editor-field">
-                <label>1. Pula godzin na cały projekt (wprowadź ręcznie RBH):</label>
+                <label>Pula godzin (RBH):</label>
                 <div class="ppool-slider-row">
                   <input type="range" class="ppool-range-slider" min="0" max="${sliderMax}" step="1" value="${r.poolRbh}" data-ppool-range>
                   <input type="number" class="ppool-num-input" min="0" step="0.5" value="${r.poolRbh || ''}" placeholder="np. 120" data-ppool-input-pool>
@@ -124,18 +121,18 @@ const ProjectPools = {
                 </div>
               </div>
               <div class="ppool-editor-field">
-                <label>2. Godziny sprzed resetu tabeli (opcjonalnie, RBH):</label>
+                <label>Wcześniejsze godziny (RBH):</label>
                 <div class="ppool-slider-row">
-                  <input type="number" class="ppool-num-input" min="0" step="0.5" value="${r.carriedRbh}" placeholder="0" data-ppool-input-carried title="Godziny wyrobione w poprzednich tygodniach, które zostały już wyeksportowane i usunięte z tabeli">
+                  <input type="number" class="ppool-num-input" min="0" step="0.5" value="${r.carriedRbh}" placeholder="0" data-ppool-input-carried>
                   <span class="ppool-unit">RBH</span>
-                  <span class="muted small">(+ bieżące z tabeli: <b>${this.fmt(r.liveRbh)} RBH</b>)</span>
+                  <span class="muted small">(+ bieżące: <b>${this.fmt(r.liveRbh)} RBH</b>)</span>
                 </div>
               </div>
             </div>
             <div class="ppool-editor-actions">
               ${r.carriedRbh > 0 ? `<button type="button" class="btn small" data-ppool-zero-carried="${esc(r.name)}">Zeruj wcześniejsze (${this.fmt(r.carriedRbh)}h)</button>` : ''}
               <button type="button" class="btn small" data-ppool-cancel>Anuluj</button>
-              <button type="button" class="btn small primary" data-ppool-save="${esc(r.name)}">✓ Zapisz pulę</button>
+              <button type="button" class="btn small primary" data-ppool-save="${esc(r.name)}">✓ Zapisz</button>
             </div>
           </div>`
         : '';
@@ -150,8 +147,8 @@ const ProjectPools = {
             </div>
             ${barSection}
             <div class="ppool-col-act">
-              <button type="button" class="btn small ppool-edit-btn" data-ppool-toggle-edit="${esc(r.name)}" title="Wprowadź ręcznie pulę godzin RBH dla tego projektu">
-                ${r.hasPool ? '✎ Pula RBH' : '+ Ustaw pulę'}
+              <button type="button" class="btn small ppool-edit-btn" data-ppool-toggle-edit="${esc(r.name)}" title="Edytuj pulę RBH">
+                ✎ Pula RBH
               </button>
             </div>
           </div>
@@ -163,11 +160,10 @@ const ProjectPools = {
       <div class="ppool-banner-card" data-ppool-prefix="${containerPrefix}">
         <div class="ppool-banner-head">
           <div class="ppool-banner-title">
-            <span>🏗️ Stan godzinowy trwających projektów (Ile zostało do końca)</span>
+            <span>🏗️ Stan godzinowy projektów</span>
             <span class="ppool-head-pill blue">${projects.length} w realizacji</span>
             ${statusPillHtml}
           </div>
-          <span class="ppool-banner-hint">Lista projektów synchronizuje się automatycznie z polem wyboru projektu w „Dodaj godziny”</span>
         </div>
         <div class="ppool-rows-list">
           ${rowsHtml}

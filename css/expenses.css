@@ -68,6 +68,10 @@
   color: #0f172a;
 }
 
+.exp-field .proj-combo-input {
+  padding-right: 36px;
+}
+
 .exp-field-amount input {
   font-weight: 800;
   color: #0f172a;

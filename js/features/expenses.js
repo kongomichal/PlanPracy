@@ -6,6 +6,8 @@ const Expenses = {
   filterProject: 'all',
   filterCard: 'all',
   filterCategory: 'all',
+  cardDropdownShowAll: false,
+  editingCardName: null,
 
   data() {
     if (!Store.expenses) Store.loadExpenses();
@@ -83,11 +85,21 @@ const Expenses = {
       }
     };
 
-    fill('expCardSelect', cards);
     fill('expProjectSelect', projects);
     fill('expCategorySelect', categories);
 
-    // Filtry
+    const cardInput = $('expCardInput');
+    if (cardInput && !cardInput.value && cards.length > 0 && !this.editingId) {
+      cardInput.value = cards[0];
+    }
+
+    const cardDd = $('expCardDropdown');
+    if (cardDd && !cardDd.hidden) {
+      this.renderCardDropdown();
+    }
+
+    // Filtry (uwzględnij zarówno karty z listy, jak i karty użyte w historii wydatków)
+    const filterCards = [...new Set([...cards, ...(d.items || []).map(it => it.card).filter(Boolean)])];
     const monthsSet = new Set();
     (d.items || []).forEach(it => {
       if (it.date && it.date.length >= 7) monthsSet.add(it.date.slice(0, 7));
@@ -105,7 +117,7 @@ const Expenses = {
     fill('expFilterProject', projects, false, { val: 'all', label: 'Wszystkie projekty' });
     if ($('expFilterProject')) $('expFilterProject').value = this.filterProject;
 
-    fill('expFilterCard', cards, false, { val: 'all', label: 'Wszystkie karty' });
+    fill('expFilterCard', filterCards, false, { val: 'all', label: 'Wszystkie karty' });
     if ($('expFilterCard')) $('expFilterCard').value = this.filterCard;
 
     fill('expFilterCategory', categories, false, { val: 'all', label: 'Wszystkie rodzaje' });
@@ -206,6 +218,125 @@ const Expenses = {
     if (cancelBtn) cancelBtn.hidden = !this.editingId;
   },
 
+  /* ---------- Lista kart 1:1 jak pole Budowa (Projekt) w Godzinach ---------- */
+  openCardDropdown(showAll = false) {
+    const dd = $('expCardDropdown');
+    if (!dd) return;
+    this.cardDropdownShowAll = showAll;
+    this.renderCardDropdown();
+    dd.hidden = false;
+  },
+
+  closeCardDropdown() {
+    const dd = $('expCardDropdown');
+    if (!dd) return;
+    this.editingCardName = null;
+    dd.hidden = true;
+  },
+
+  renderCardDropdown() {
+    const dd = $('expCardDropdown');
+    if (!dd) return;
+
+    const allCards = this.data().cards || [];
+    const query = ($('expCardInput')?.value || '').trim();
+    const queryLower = query.toLowerCase();
+
+    const filtered = (this.cardDropdownShowAll || !query)
+      ? allCards
+      : allCards.filter(c => c.toLowerCase().includes(queryLower));
+
+    const exactExists = query && allCards.some(c => c.toLowerCase() === queryLower);
+
+    let html = '';
+
+    if (query && !exactExists) {
+      html += `
+        <button type="button" class="proj-combo-add-new" data-add-new-card="${esc(query)}">
+          <span>＋ Dodaj kartę: <strong>"${esc(query)}"</strong></span>
+        </button>`;
+    }
+
+    if (filtered.length > 0) {
+      html += `
+        <div class="proj-combo-header">
+          <span>Wybierz kartę (${filtered.length})</span>
+          <span>Edytuj / Usuń</span>
+        </div>`;
+
+      html += filtered.map(c => {
+        if (this.editingCardName === c) {
+          return `
+            <div class="proj-combo-item is-active" data-card-row="${esc(c)}">
+              <div class="proj-combo-edit-row">
+                <input type="text" class="proj-combo-edit-input" value="${esc(c)}" data-orig-card="${esc(c)}" autocomplete="off">
+                <button type="button" class="proj-combo-btn save" data-save-card="${esc(c)}" title="Zapisz nową nazwę">✓</button>
+                <button type="button" class="proj-combo-btn" data-cancel-card title="Anuluj edycję">✕</button>
+              </div>
+            </div>`;
+        }
+        return `
+          <div class="proj-combo-item" data-card-row="${esc(c)}">
+            <span class="proj-combo-name" data-select-card="${esc(c)}">${esc(c)}</span>
+            <div class="proj-combo-actions">
+              <button type="button" class="proj-combo-btn edit" data-edit-card="${esc(c)}" title="Zmień nazwę tej karty">✏️</button>
+              <button type="button" class="proj-combo-btn del" data-del-card="${esc(c)}" title="Usuń tę kartę z listy">✕</button>
+            </div>
+          </div>`;
+      }).join('');
+    } else if (!query) {
+      html += `<div class="proj-combo-empty">Brak zapisanych kart. Wpisz nazwę w polu powyżej.</div>`;
+    } else {
+      html += `<div class="proj-combo-empty">Brak pasujących kart na liście — możesz zapisać wpis z wpisaną nazwą lub kliknąć „＋ Dodaj kartę” powyżej.</div>`;
+    }
+
+    dd.innerHTML = html;
+
+    if (this.editingCardName) {
+      const inp = dd.querySelector('.proj-combo-edit-input');
+      if (inp) {
+        setTimeout(() => {
+          inp.focus();
+          inp.select();
+        }, 10);
+      }
+    }
+  },
+
+  saveEditedCard(oldName, newName) {
+    const trimmedNew = String(newName || '').trim();
+    const trimmedOld = String(oldName || '').trim();
+    if (!trimmedNew) {
+      toast('Nazwa karty nie może być pusta');
+      return;
+    }
+    Store.renameExpenseCard(trimmedOld, trimmedNew);
+    const cardInput = $('expCardInput');
+    if (cardInput && cardInput.value.trim().toLowerCase() === trimmedOld.toLowerCase()) {
+      cardInput.value = trimmedNew;
+    }
+    if (this.filterCard.toLowerCase() === trimmedOld.toLowerCase()) {
+      this.filterCard = trimmedNew;
+    }
+    this.editingCardName = null;
+    this.render();
+    this.renderCardDropdown();
+    toast(`Zmieniono nazwę karty na „${trimmedNew}”`);
+  },
+
+  deleteCardFromList(cardName) {
+    if (!confirm(`Usunąć kartę „${cardName}” z listy wyboru?`)) return;
+    Store.deleteExpenseCard(cardName);
+    const cardInput = $('expCardInput');
+    if (cardInput && cardInput.value.trim().toLowerCase() === cardName.trim().toLowerCase()) {
+      cardInput.value = (this.data().cards || [])[0] || '';
+    }
+    this.editingCardName = null;
+    this.render();
+    this.renderCardDropdown();
+    toast(`Usunięto kartę „${cardName}” z listy`);
+  },
+
   startEdit(id) {
     const it = (this.data().items || []).find(x => x.id === id);
     if (!it) return;
@@ -213,7 +344,7 @@ const Expenses = {
     this.populateSelects();
     if ($('expDateInput')) $('expDateInput').value = it.date || dateKey(new Date());
     if ($('expAmountInput')) $('expAmountInput').value = it.amount;
-    if ($('expCardSelect')) $('expCardSelect').value = it.card || '';
+    if ($('expCardInput')) $('expCardInput').value = it.card || '';
     if ($('expProjectSelect')) $('expProjectSelect').value = it.project || '';
     if ($('expCategorySelect')) $('expCategorySelect').value = it.category || '';
     if ($('expNoteInput')) $('expNoteInput').value = it.note || '';
@@ -235,7 +366,7 @@ const Expenses = {
     const date = $('expDateInput')?.value || dateKey(new Date());
     const rawAmount = String($('expAmountInput')?.value || '').replace(',', '.').trim();
     const amount = Math.round((parseFloat(rawAmount) || 0) * 100) / 100;
-    const card = ($('expCardSelect')?.value || '').trim();
+    const card = ($('expCardInput')?.value || '').trim();
     const project = ($('expProjectSelect')?.value || '').trim() || 'Koszty ogólne (Firma)';
     const category = ($('expCategorySelect')?.value || '').trim() || 'Inne';
     const note = ($('expNoteInput')?.value || '').trim();
@@ -245,6 +376,14 @@ const Expenses = {
       $('expAmountInput')?.focus();
       return;
     }
+    if (!card) {
+      toast('Wpisz lub wybierz kartę / płatność');
+      $('expCardInput')?.focus();
+      return;
+    }
+
+    Store.addExpenseCard(card);
+    this.closeCardDropdown();
 
     if (this.editingId) {
       Store.updateExpense(this.editingId, { date, amount, card, project, category, note });
@@ -290,13 +429,113 @@ const Expenses = {
     $('expForm')?.addEventListener('submit', (e) => this.handleSubmit(e));
     $('expCancelEditBtn')?.addEventListener('click', () => this.cancelEdit());
 
-    $('expAddCardBtn')?.addEventListener('click', () => {
-      const name = prompt('Wpisz nazwę nowej karty / konta (np. Karta mBank, Karta Sławek):');
-      if (!name || !name.trim()) return;
-      Store.addExpenseCard(name.trim());
-      this.populateSelects();
-      if ($('expCardSelect')) $('expCardSelect').value = name.trim();
-      toast(`Dodano kartę „${name.trim()}”`);
+    // Pasek wyboru, edycji i usuwania kart (1:1 jak pole Budowa / Projekt w Godzinach)
+    const cardInput = $('expCardInput');
+    const cardToggle = $('expCardToggle');
+    const cardDropdown = $('expCardDropdown');
+
+    cardInput?.addEventListener('focus', () => {
+      this.openCardDropdown(true);
+    });
+
+    cardInput?.addEventListener('click', () => {
+      if (cardDropdown?.hidden) {
+        this.openCardDropdown(true);
+      }
+    });
+
+    cardInput?.addEventListener('input', () => {
+      this.editingCardName = null;
+      this.openCardDropdown(false);
+    });
+
+    cardInput?.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        this.closeCardDropdown();
+      }
+    });
+
+    cardToggle?.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (cardDropdown?.hidden) {
+        this.openCardDropdown(true);
+        cardInput?.focus();
+      } else {
+        this.closeCardDropdown();
+      }
+    });
+
+    cardDropdown?.addEventListener('click', (e) => {
+      e.stopPropagation();
+
+      const selectBtn = e.target.closest('[data-select-card]');
+      if (selectBtn) {
+        if (cardInput) cardInput.value = selectBtn.dataset.selectCard;
+        this.closeCardDropdown();
+        return;
+      }
+
+      const addNewBtn = e.target.closest('[data-add-new-card]');
+      if (addNewBtn) {
+        const newCard = addNewBtn.dataset.addNewCard;
+        Store.addExpenseCard(newCard);
+        if (cardInput) cardInput.value = newCard;
+        this.populateSelects();
+        this.closeCardDropdown();
+        toast(`Dodano kartę „${newCard}”`);
+        return;
+      }
+
+      const editBtn = e.target.closest('[data-edit-card]');
+      if (editBtn) {
+        this.editingCardName = editBtn.dataset.editCard;
+        this.renderCardDropdown();
+        return;
+      }
+
+      const cancelBtn = e.target.closest('[data-cancel-card]');
+      if (cancelBtn) {
+        this.editingCardName = null;
+        this.renderCardDropdown();
+        return;
+      }
+
+      const saveBtn = e.target.closest('[data-save-card]');
+      if (saveBtn) {
+        const origName = saveBtn.dataset.saveCard;
+        const row = saveBtn.closest('.proj-combo-item');
+        const inp = row?.querySelector('.proj-combo-edit-input');
+        this.saveEditedCard(origName, inp ? inp.value : '');
+        return;
+      }
+
+      const delBtn = e.target.closest('[data-del-card]');
+      if (delBtn) {
+        this.deleteCardFromList(delBtn.dataset.delCard);
+        return;
+      }
+    });
+
+    cardDropdown?.addEventListener('keydown', (e) => {
+      if (!e.target.classList.contains('proj-combo-edit-input')) return;
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        e.stopPropagation();
+        const origName = e.target.dataset.origCard;
+        this.saveEditedCard(origName, e.target.value);
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        this.editingCardName = null;
+        this.renderCardDropdown();
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#expCardCombo')) {
+        this.closeCardDropdown();
+      }
     });
 
     $('expAddCategoryBtn')?.addEventListener('click', () => {

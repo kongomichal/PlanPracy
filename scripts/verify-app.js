@@ -192,10 +192,13 @@ check('Moduł Przypomnienia (2 stałe listy: Wyświetlane / Nie wyświetlane + a
   return 'migracja, dodawanie, przenoszenie między listami i archiwum działają poprawnie';
 });
 
-// 7. Test funkcjonalny modułu Wydatki i Spis Finansów
-check('Moduł Wydatki i spis finansów (dodawanie, edycja, karty, kategorie, sumowanie)', () => {
+// 7. Test funkcjonalny modułu Wydatki i Spis Finansów (w tym wybór/dodawanie/edycja/usuwanie kart 1:1)
+check('Moduł Wydatki i spis finansów (dodawanie, edycja, karty 1:1, kategorie, sumowanie)', () => {
   assert(indexHtml.includes('id="view-expenses"'), 'Brak sekcji #view-expenses w HTML');
   assert(indexHtml.includes('id="expForm"'), 'Brak formularza #expForm w HTML');
+  assert(indexHtml.includes('id="expCardCombo"'), 'Brak pola wyboru kart #expCardCombo');
+  assert(indexHtml.includes('id="expCardInput"'), 'Brak pola tekstowego kart #expCardInput');
+  assert(indexHtml.includes('id="expCardDropdown"'), 'Brak rozwijanej listy kart #expCardDropdown');
   assert(indexHtml.includes('id="expTableBody"'), 'Brak tabeli #expTableBody w HTML');
 
   const { Store, Expenses } = sandbox;
@@ -225,12 +228,19 @@ check('Moduł Wydatki i spis finansów (dodawanie, edycja, karty, kategorie, sum
   });
   assert(Expenses.totalSum() === 200, `Nieprawidłowa suma wydatków: ${Expenses.totalSum()}`);
 
+  Store.renameExpenseCard('Karta testowa', 'Karta firmowa VIP');
+  assert(Store.expenses.cards.includes('Karta firmowa VIP') && !Store.expenses.cards.includes('Karta testowa'), 'Zmiana nazwy karty nie zaktualizowała listy');
+  assert(e1.card === 'Karta firmowa VIP', 'Zmiana nazwy karty nie zaktualizowała zapisanego wydatku');
+
+  Store.deleteExpenseCard('Karta firmowa VIP');
+  assert(!Store.expenses.cards.includes('Karta firmowa VIP'), 'Usuwanie karty z listy nie działa');
+
   Store.updateExpense(e1.id, { amount: 150 });
   assert(Expenses.totalSum() === 229.5, `Nieprawidłowa suma po edycji: ${Expenses.totalSum()}`);
 
   Store.deleteExpense(e2.id);
   assert(Store.expenses.items.length === 1 && Expenses.totalSum() === 150, 'Usuwanie wydatku nie działa');
-  return 'dodawanie, edycja, usuwanie, własne karty/rodzaje oraz sumowanie działają poprawnie';
+  return 'dodawanie, edycja, usuwanie wydatków oraz dodawanie/edycja/usuwanie kart 1:1 działają poprawnie';
 });
 
 // 8. Test funkcjonalny modułu Godziny + Pule projektów

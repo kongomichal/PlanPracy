@@ -771,7 +771,7 @@ const Store = {
   DEFAULT_EXPENSE_CATEGORIES: ['Materiały budowlane', 'Paliwo', 'Narzędzia i sprzęt', 'Transport / dostawa', 'Podwykonawcy / usługi', 'Biuro i opłaty', 'Inne'],
 
   normalizeExpenses(raw) {
-    const cards = Array.isArray(raw?.cards) && raw.cards.length
+    const cards = Array.isArray(raw?.cards)
       ? [...new Set(raw.cards.map(c => String(c || '').trim()).filter(Boolean))]
       : [...this.DEFAULT_EXPENSE_CARDS];
     const categories = Array.isArray(raw?.categories) && raw.categories.length
@@ -869,6 +869,34 @@ const Store = {
       this.expenses.cards.push(clean);
       this.saveExpenses();
     }
+    return true;
+  },
+
+  renameExpenseCard(oldName, newName) {
+    const oldTrim = String(oldName || '').trim();
+    const newTrim = String(newName || '').trim();
+    if (!oldTrim || !newTrim) return false;
+    if (!this.expenses) this.loadExpenses();
+    const oldLower = oldTrim.toLowerCase();
+    const newLower = newTrim.toLowerCase();
+    this.expenses.cards = this.expenses.cards.filter(c => c.toLowerCase() !== oldLower && c.toLowerCase() !== newLower);
+    this.expenses.cards.push(newTrim);
+    this.expenses.items.forEach(it => {
+      if (String(it.card || '').trim().toLowerCase() === oldLower) {
+        it.card = newTrim;
+      }
+    });
+    this.saveExpenses();
+    return true;
+  },
+
+  deleteExpenseCard(name) {
+    const clean = String(name || '').trim();
+    if (!clean) return false;
+    if (!this.expenses) this.loadExpenses();
+    const lower = clean.toLowerCase();
+    this.expenses.cards = this.expenses.cards.filter(c => c.toLowerCase() !== lower);
+    this.saveExpenses();
     return true;
   },
 

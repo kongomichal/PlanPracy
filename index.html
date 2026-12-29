@@ -14,16 +14,16 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="description" content="Muraven – prosty plan pracy, rejestracja godzin i przypomnienia.">
   <title>Muraven – Plan pracy</title>
-  <link rel="stylesheet" href="css/base.css?v=35">
-  <link rel="stylesheet" href="css/layout.css?v=35">
-  <link rel="stylesheet" href="css/components.css?v=35">
-  <link rel="stylesheet" href="css/modals.css?v=35">
-  <link rel="stylesheet" href="css/jobs.css?v=35">
-  <link rel="stylesheet" href="css/dashboard.css?v=35">
-  <link rel="stylesheet" href="css/reminders.css?v=35">
-  <link rel="stylesheet" href="css/hours.css?v=35">
-  <link rel="stylesheet" href="css/expenses.css?v=35">
-  <link rel="stylesheet" href="css/quote.css?v=35">
+  <link rel="stylesheet" href="css/base.css?v=36">
+  <link rel="stylesheet" href="css/layout.css?v=36">
+  <link rel="stylesheet" href="css/components.css?v=36">
+  <link rel="stylesheet" href="css/modals.css?v=36">
+  <link rel="stylesheet" href="css/jobs.css?v=36">
+  <link rel="stylesheet" href="css/dashboard.css?v=36">
+  <link rel="stylesheet" href="css/reminders.css?v=36">
+  <link rel="stylesheet" href="css/hours.css?v=36">
+  <link rel="stylesheet" href="css/expenses.css?v=36">
+  <link rel="stylesheet" href="css/quote.css?v=36">
 </head>
 <body>
 
@@ -385,10 +385,11 @@
               </div>
 
               <div class="exp-field">
-                <label for="expCardSelect">Która karta / płatność</label>
-                <div class="exp-select-plus">
-                  <select id="expCardSelect"></select>
-                  <button type="button" id="expAddCardBtn" class="btn exp-plus-btn" title="Dodaj nową kartę">+</button>
+                <label for="expCardInput">Która karta / płatność</label>
+                <div class="proj-combo-wrap" id="expCardCombo">
+                  <input type="text" id="expCardInput" class="proj-combo-input" placeholder="Wpisz lub wybierz z listy..." required autocomplete="off">
+                  <button type="button" class="proj-combo-toggle" id="expCardToggle" title="Pokaż / ukryj listę kart" aria-label="Pokaż listę kart" tabindex="-1">▾</button>
+                  <div class="proj-combo-dropdown" id="expCardDropdown" hidden></div>
                 </div>
               </div>
 
@@ -982,22 +983,22 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/core/firebase-config.js?v=35"></script>
-  <script src="js/core/utils.js?v=35"></script>
-  <script src="js/core/sample-data.js?v=35"></script>
-  <script src="js/core/storage.js?v=35"></script>
-  <script src="js/features/auth.js?v=35"></script>
-  <script src="js/features/plan.js?v=35"></script>
-  <script src="js/features/project-pools.js?v=35"></script>
-  <script src="js/features/day-editor.js?v=35"></script>
-  <script src="js/features/items.js?v=35"></script>
-  <script src="js/features/people.js?v=35"></script>
-  <script src="js/features/hours.js?v=35"></script>
-  <script src="js/features/reminders.js?v=35"></script>
-  <script src="js/features/expenses.js?v=35"></script>
-  <script src="js/features/quote-form.js?v=35"></script>
-  <script src="js/features/job-view.js?v=35"></script>
-  <script src="js/features/menu.js?v=35"></script>
-  <script src="js/main.js?v=35"></script>
+  <script src="js/core/firebase-config.js?v=36"></script>
+  <script src="js/core/utils.js?v=36"></script>
+  <script src="js/core/sample-data.js?v=36"></script>
+  <script src="js/core/storage.js?v=36"></script>
+  <script src="js/features/auth.js?v=36"></script>
+  <script src="js/features/plan.js?v=36"></script>
+  <script src="js/features/project-pools.js?v=36"></script>
+  <script src="js/features/day-editor.js?v=36"></script>
+  <script src="js/features/items.js?v=36"></script>
+  <script src="js/features/people.js?v=36"></script>
+  <script src="js/features/hours.js?v=36"></script>
+  <script src="js/features/reminders.js?v=36"></script>
+  <script src="js/features/expenses.js?v=36"></script>
+  <script src="js/features/quote-form.js?v=36"></script>
+  <script src="js/features/job-view.js?v=36"></script>
+  <script src="js/features/menu.js?v=36"></script>
+  <script src="js/main.js?v=36"></script>
 </body>
 </html>

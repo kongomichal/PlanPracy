@@ -1,6 +1,6 @@
 /* Start aplikacji: łączy moduły i obsługuje nawigację oraz kliknięcia */
 const App = {
-  currentModule: 'dashboard', // 'dashboard' | 'plan' | 'hours' | 'reminders' | 'quote-form'
+  currentModule: 'dashboard', // 'dashboard' | 'plan' | 'hours' | 'reminders' | 'expenses' | 'quote-form'
   currentPlanTab: 'plan',    // 'plan' | 'items' | 'people'
 
   goTo(module) {
@@ -25,6 +25,8 @@ const App = {
       $('view-hours')?.classList.add('active');
     } else if (module === 'reminders') {
       $('view-reminders')?.classList.add('active');
+    } else if (module === 'expenses') {
+      $('view-expenses')?.classList.add('active');
     } else if (module === 'quote-form') {
       $('view-quote-form')?.classList.add('active');
     }
@@ -56,14 +58,24 @@ const App = {
     const hoursStat = $('dashHoursStat');
     if (hoursStat) {
       const totalH = Hours.totalSum();
-      hoursStat.textContent = totalH ? `Razem: ${fmtHours(totalH)}` : 'Dodaj nowe godziny';
+      hoursStat.textContent = totalH ? fmtHours(totalH) : '';
+      hoursStat.hidden = !totalH;
     }
 
     // 3. Statystyka przypomnień
     const remStat = $('dashRemindersStat');
     if (remStat) {
       const activeCount = Reminders.activeCount();
-      remStat.textContent = activeCount ? `${activeCount} ${plural(activeCount, 'aktywne zadanie', 'aktywne zadania', 'aktywnych zadań')}` : 'Wszystko zrobione 👍';
+      remStat.textContent = activeCount ? String(activeCount) : '';
+      remStat.hidden = !activeCount;
+    }
+
+    // 4. Statystyka wydatków
+    const expStat = $('dashExpensesStat');
+    if (expStat && typeof Expenses !== 'undefined') {
+      const count = (Expenses.data().items || []).length;
+      expStat.textContent = count ? String(count) : '';
+      expStat.hidden = !count;
     }
   },
 
@@ -76,6 +88,9 @@ const App = {
     People.render();
     Hours.render();
     Reminders.render();
+    if (typeof Expenses !== 'undefined') {
+      Expenses.render();
+    }
     if (typeof QuoteForm !== 'undefined') {
       QuoteForm.updateSavedBadge();
     }
@@ -97,6 +112,9 @@ const App = {
     JobView.init();
     Hours.init();
     Reminders.init();
+    if (typeof Expenses !== 'undefined') {
+      Expenses.init();
+    }
     if (typeof QuoteForm !== 'undefined') {
       QuoteForm.init();
     }

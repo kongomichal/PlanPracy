@@ -172,9 +172,8 @@ const QuoteForm = {
       $('savedQuotesCount').textContent = list.length;
     }
     if ($('dashQuoteStat')) {
-      $('dashQuoteStat').textContent = list.length
-        ? `${list.length} ${plural(list.length, 'zapisany', 'zapisane', 'zapisanych')}`
-        : 'Wizja lokalna';
+      $('dashQuoteStat').textContent = list.length ? String(list.length) : '';
+      $('dashQuoteStat').hidden = !list.length;
     }
   },
 

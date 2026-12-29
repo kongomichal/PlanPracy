@@ -14,15 +14,16 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="description" content="Muraven – prosty plan pracy, rejestracja godzin i przypomnienia.">
   <title>Muraven – Plan pracy</title>
-  <link rel="stylesheet" href="css/base.css?v=33">
-  <link rel="stylesheet" href="css/layout.css?v=33">
-  <link rel="stylesheet" href="css/components.css?v=33">
-  <link rel="stylesheet" href="css/modals.css?v=33">
-  <link rel="stylesheet" href="css/jobs.css?v=33">
-  <link rel="stylesheet" href="css/dashboard.css?v=33">
-  <link rel="stylesheet" href="css/reminders.css?v=34">
-  <link rel="stylesheet" href="css/hours.css?v=33">
-  <link rel="stylesheet" href="css/quote.css?v=33">
+  <link rel="stylesheet" href="css/base.css?v=35">
+  <link rel="stylesheet" href="css/layout.css?v=35">
+  <link rel="stylesheet" href="css/components.css?v=35">
+  <link rel="stylesheet" href="css/modals.css?v=35">
+  <link rel="stylesheet" href="css/jobs.css?v=35">
+  <link rel="stylesheet" href="css/dashboard.css?v=35">
+  <link rel="stylesheet" href="css/reminders.css?v=35">
+  <link rel="stylesheet" href="css/hours.css?v=35">
+  <link rel="stylesheet" href="css/expenses.css?v=35">
+  <link rel="stylesheet" href="css/quote.css?v=35">
 </head>
 <body>
 
@@ -74,42 +75,39 @@
         <!-- POLE PRZYPOMNIEŃ Z LISTY „WYŚWIETLANE” NAD WSZYSTKIMI OKIENKAMI -->
         <div id="dashVisibleRemindersBox"></div>
 
-        <div class="dashboard-grid">
-          <!-- KAFELEK 1: DODAJ GODZINY -->
-          <div class="dash-card" data-nav="hours">
-            <div class="dash-card-icon icon-hours">⏱️</div>
-            <div class="dash-card-content">
-              <h3 class="dash-card-title">Dodaj godziny</h3>
-            </div>
-            <div class="dash-card-footer">
-              <span class="dash-stat" id="dashHoursStat">Rozlicz godziny</span>
-              <span class="dash-card-btn">Otwórz godziny →</span>
-            </div>
-          </div>
+        <!-- PASEK MAŁYCH KÓŁEK NAWIGACYJNYCH W JEDNEJ LINII -->
+        <div class="dash-circles-bar">
+          <button type="button" class="dash-circle-item" data-nav="hours" title="Dodaj godziny">
+            <span class="dash-circle-ring">
+              <span class="dash-circle-icon">⏱️</span>
+              <span class="dash-circle-badge badge-hours" id="dashHoursStat" hidden></span>
+            </span>
+            <span class="dash-circle-label">Godziny</span>
+          </button>
 
-          <!-- KAFELEK 2: PRZYPOMNIENIA (iCloud style) -->
-          <div class="dash-card" data-nav="reminders">
-            <div class="dash-card-icon icon-reminders">📝</div>
-            <div class="dash-card-content">
-              <h3 class="dash-card-title">Przypomnienia</h3>
-            </div>
-            <div class="dash-card-footer">
-              <span class="dash-stat" id="dashRemindersStat">0 zadań</span>
-              <span class="dash-card-btn">Otwórz przypomnienia →</span>
-            </div>
-          </div>
+          <button type="button" class="dash-circle-item" data-nav="reminders" title="Przypomnienia">
+            <span class="dash-circle-ring">
+              <span class="dash-circle-icon">☑️</span>
+              <span class="dash-circle-badge badge-reminders" id="dashRemindersStat" hidden></span>
+            </span>
+            <span class="dash-circle-label">Przypomnienia</span>
+          </button>
 
-          <!-- KAFELEK 3: WZÓR FORMULARZA WYCENY (Wizja lokalna) -->
-          <div class="dash-card" data-nav="quote-form">
-            <div class="dash-card-icon icon-quote">📋</div>
-            <div class="dash-card-content">
-              <h3 class="dash-card-title">Wzór formularza wyceny</h3>
-            </div>
-            <div class="dash-card-footer">
-              <span class="dash-stat" id="dashQuoteStat">Wizja lokalna</span>
-              <span class="dash-card-btn">Otwórz formularz →</span>
-            </div>
-          </div>
+          <button type="button" class="dash-circle-item" data-nav="expenses" title="Wydatki i spis finansów">
+            <span class="dash-circle-ring">
+              <span class="dash-circle-icon">💳</span>
+              <span class="dash-circle-badge badge-expenses" id="dashExpensesStat" hidden></span>
+            </span>
+            <span class="dash-circle-label">Wydatki</span>
+          </button>
+
+          <button type="button" class="dash-circle-item" data-nav="quote-form" title="Wzór formularza wyceny">
+            <span class="dash-circle-ring">
+              <span class="dash-circle-icon">📋</span>
+              <span class="dash-circle-badge badge-quote" id="dashQuoteStat" hidden></span>
+            </span>
+            <span class="dash-circle-label">Wycena</span>
+          </button>
         </div>
 
         <!-- PASKI KONTROLI PULI GODZIN PROJEKTÓW -->
@@ -360,6 +358,123 @@
             <button type="button" class="btn small" id="toggleArchiveBtn">Pokaż archiwum</button>
           </div>
           <div id="remindersArchiveBox" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 4B. MODUŁ WYDATKI I SPIS FINANSÓW ============ -->
+    <section id="view-expenses" class="view">
+      <div class="expenses-wrap">
+        <div class="expenses-head">
+          <h2>💳 Wydatki i spis finansów</h2>
+        </div>
+
+        <!-- Formularz szybkiego wpisania wydatku -->
+        <div class="exp-card">
+          <div class="exp-card-title">➕ Zapisz wydatek</div>
+          <form id="expForm">
+            <div class="exp-form-grid">
+              <div class="exp-field">
+                <label for="expDateInput">Data</label>
+                <input type="date" id="expDateInput" required>
+              </div>
+
+              <div class="exp-field exp-field-amount">
+                <label for="expAmountInput">Kwota (zł)</label>
+                <input type="number" id="expAmountInput" step="0.01" min="0.01" inputmode="decimal" placeholder="np. 245.50" required>
+              </div>
+
+              <div class="exp-field">
+                <label for="expCardSelect">Która karta / płatność</label>
+                <div class="exp-select-plus">
+                  <select id="expCardSelect"></select>
+                  <button type="button" id="expAddCardBtn" class="btn exp-plus-btn" title="Dodaj nową kartę">+</button>
+                </div>
+              </div>
+
+              <div class="exp-field">
+                <label for="expProjectSelect">Jaki projekt</label>
+                <select id="expProjectSelect"></select>
+              </div>
+
+              <div class="exp-field">
+                <label for="expCategorySelect">Rodzaj wydatku</label>
+                <div class="exp-select-plus">
+                  <select id="expCategorySelect"></select>
+                  <button type="button" id="expAddCategoryBtn" class="btn exp-plus-btn" title="Dodaj nowy rodzaj wydatku">+</button>
+                </div>
+              </div>
+
+              <div class="exp-field">
+                <label for="expNoteInput">Za co (opis / sklep)</label>
+                <input type="text" id="expNoteInput" placeholder="np. Klej, grunt – Castorama" autocomplete="off">
+              </div>
+            </div>
+
+            <div class="exp-form-actions">
+              <button type="button" id="expCancelEditBtn" class="btn" hidden>Anuluj edycję</button>
+              <button type="submit" id="expSubmitBtn" class="btn primary">+ Dodaj wydatek</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Podsumowanie budżetu (spis finansów) -->
+        <div class="exp-summary-card">
+          <div class="exp-summary-top">
+            <div class="exp-total-block">
+              <span class="exp-total-label">Suma wydatków:</span>
+              <span class="exp-total-val" id="expSummaryTotal">0,00 zł</span>
+              <span class="exp-total-count" id="expSummaryCount">0 wydatków</span>
+            </div>
+          </div>
+
+          <div class="exp-breakdown-grid">
+            <div class="exp-breakdown-box">
+              <div class="exp-breakdown-title">Podział wg kart</div>
+              <div class="exp-chips-row" id="expByCardChips"></div>
+            </div>
+            <div class="exp-breakdown-box">
+              <div class="exp-breakdown-title">Podział wg projektów</div>
+              <div class="exp-chips-row" id="expByProjectChips"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabela spisu wydatków z filtrami -->
+        <div class="exp-card">
+          <div class="exp-card-title">📊 Tabela wydatków</div>
+
+          <div class="exp-filters-bar">
+            <select id="expFilterMonth" title="Filtruj wg miesiąca"></select>
+            <select id="expFilterProject" title="Filtruj wg projektu"></select>
+            <select id="expFilterCard" title="Filtruj wg karty"></select>
+            <select id="expFilterCategory" title="Filtruj wg rodzaju wydatku"></select>
+            <button type="button" id="expResetFiltersBtn" class="btn small">Wyczyść filtry</button>
+          </div>
+
+          <div id="expEmptyState" class="exp-empty" hidden></div>
+
+          <div id="expTableWrap" class="exp-table-wrap">
+            <table class="exp-table">
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Kwota</th>
+                  <th>Która karta</th>
+                  <th>Projekt</th>
+                  <th>Rodzaj wydatku</th>
+                  <th>Za co</th>
+                  <th>Akcje</th>
+                </tr>
+              </thead>
+              <tbody id="expTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="exp-footer-bar">
+            <button type="button" id="expExportCsvBtn" class="btn small">📥 Eksportuj tabelę (CSV)</button>
+            <button type="button" id="expClearAllBtn" class="btn small danger">🗑️ Wyczyść wszystkie wydatki</button>
+          </div>
         </div>
       </div>
     </section>
@@ -867,21 +982,22 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/core/firebase-config.js?v=33"></script>
-  <script src="js/core/utils.js?v=33"></script>
-  <script src="js/core/sample-data.js?v=33"></script>
-  <script src="js/core/storage.js?v=33"></script>
-  <script src="js/features/auth.js?v=33"></script>
-  <script src="js/features/plan.js?v=33"></script>
-  <script src="js/features/project-pools.js?v=33"></script>
-  <script src="js/features/day-editor.js?v=33"></script>
-  <script src="js/features/items.js?v=33"></script>
-  <script src="js/features/people.js?v=33"></script>
-  <script src="js/features/hours.js?v=33"></script>
-  <script src="js/features/reminders.js?v=33"></script>
-  <script src="js/features/quote-form.js?v=33"></script>
-  <script src="js/features/job-view.js?v=33"></script>
-  <script src="js/features/menu.js?v=33"></script>
-  <script src="js/main.js?v=33"></script>
+  <script src="js/core/firebase-config.js?v=35"></script>
+  <script src="js/core/utils.js?v=35"></script>
+  <script src="js/core/sample-data.js?v=35"></script>
+  <script src="js/core/storage.js?v=35"></script>
+  <script src="js/features/auth.js?v=35"></script>
+  <script src="js/features/plan.js?v=35"></script>
+  <script src="js/features/project-pools.js?v=35"></script>
+  <script src="js/features/day-editor.js?v=35"></script>
+  <script src="js/features/items.js?v=35"></script>
+  <script src="js/features/people.js?v=35"></script>
+  <script src="js/features/hours.js?v=35"></script>
+  <script src="js/features/reminders.js?v=35"></script>
+  <script src="js/features/expenses.js?v=35"></script>
+  <script src="js/features/quote-form.js?v=35"></script>
+  <script src="js/features/job-view.js?v=35"></script>
+  <script src="js/features/menu.js?v=35"></script>
+  <script src="js/main.js?v=35"></script>
 </body>
 </html>

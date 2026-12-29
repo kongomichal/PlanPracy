@@ -1,0 +1,389 @@
+/* Moduł „Wydatki” — spis finansów i budżet zoptymalizowany pod telefon i komputer */
+.expenses-wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.expenses-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.expenses-head h2 {
+  font-size: 23px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+/* Formularz dodawania wydatku */
+.exp-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  padding: 18px 20px;
+  margin-bottom: 18px;
+}
+
+.exp-card-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.exp-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.exp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.exp-field label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #475569;
+}
+
+.exp-field input,
+.exp-field select {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  font-size: 16px; /* zapobiega auto-zoom na iOS */
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.exp-field-amount input {
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.exp-select-plus {
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+}
+.exp-select-plus select {
+  flex: 1;
+  min-width: 0;
+}
+.exp-plus-btn {
+  min-width: 42px;
+  min-height: 44px;
+  padding: 0 10px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.exp-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+.exp-form-actions .btn {
+  min-height: 44px;
+  padding: 0 18px;
+  font-weight: 700;
+}
+
+/* Podsumowanie budżetu (spis finansów) */
+.exp-summary-card {
+  background: linear-gradient(180deg, #f0fdf4 0%, #f8fafc 100%);
+  border: 1.5px solid #bbf7d0;
+  border-radius: 16px;
+  padding: 16px 20px;
+  margin-bottom: 18px;
+}
+
+.exp-summary-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.exp-total-block {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.exp-total-label {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #166534;
+}
+.exp-total-val {
+  font-size: 26px;
+  font-weight: 900;
+  color: #0f172a;
+  letter-spacing: -0.5px;
+}
+.exp-total-count {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #15803d;
+  background: #dcfce7;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.exp-breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.exp-breakdown-box {
+  background: #ffffff;
+  border: 1px solid #dcfce7;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.exp-breakdown-title {
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #64748b;
+  margin-bottom: 8px;
+}
+.exp-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.exp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #f1f5f9;
+  color: #1e293b;
+}
+.exp-chip-card {
+  background: #eff6ff;
+  color: #1e40af;
+}
+.exp-chip-proj {
+  background: #fefce8;
+  color: #854d0e;
+}
+.exp-chip-empty {
+  font-size: 12.5px;
+  color: #94a3b8;
+}
+
+/* Filtry nad tabelą */
+.exp-filters-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.exp-filters-bar select {
+  min-height: 40px;
+  padding: 6px 10px;
+  font-size: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+/* Tabela wydatków */
+.exp-table-wrap {
+  overflow-x: auto;
+}
+.exp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.exp-table th {
+  text-align: left;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  color: #64748b;
+  padding: 10px 10px;
+  border-bottom: 2px solid #e2e8f0;
+  white-space: nowrap;
+}
+.exp-table td {
+  padding: 11px 10px;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: middle;
+}
+.exp-row:hover {
+  background: #f8fafc;
+}
+.exp-row.is-editing {
+  background: #eff6ff;
+}
+
+.exp-cell-date {
+  white-space: nowrap;
+  font-weight: 600;
+  color: #475569;
+}
+.exp-cell-amount {
+  white-space: nowrap;
+  font-weight: 900;
+  font-size: 15px;
+  color: #dc2626;
+}
+.exp-cell-note {
+  max-width: 260px;
+  overflow-wrap: break-word;
+  color: #334155;
+}
+.exp-cell-act {
+  white-space: nowrap;
+  display: flex;
+  gap: 6px;
+}
+
+.exp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.exp-badge-card {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+.exp-badge-proj {
+  background: #fef3c7;
+  color: #92400e;
+}
+.exp-badge-cat {
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.exp-empty {
+  padding: 26px 16px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14.5px;
+  background: #f8fafc;
+  border-radius: 12px;
+  border: 1px dashed var(--line);
+}
+
+/* Dolny pasek narzędzi */
+.exp-footer-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+/* Responsywność — telefony */
+@media (max-width: 860px) {
+  .exp-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .exp-breakdown-grid {
+    grid-template-columns: 1fr;
+  }
+  .exp-filters-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .exp-card,
+  .exp-summary-card {
+    padding: 14px;
+    border-radius: 14px;
+  }
+  .exp-form-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .exp-filters-bar {
+    grid-template-columns: 1fr;
+  }
+  .exp-form-actions .btn {
+    flex: 1;
+    justify-content: center;
+  }
+
+  /* Tabela na telefonie zamienia się w przejrzyste karty */
+  .exp-table thead {
+    display: none;
+  }
+  .exp-table,
+  .exp-table tbody,
+  .exp-table tr,
+  .exp-table td {
+    display: block;
+    width: 100%;
+  }
+  .exp-table tr.exp-row {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+  }
+  .exp-table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 5px 0;
+    border-bottom: 1px dashed #f1f5f9;
+    max-width: none;
+    text-align: right;
+  }
+  .exp-table td:last-child {
+    border-bottom: none;
+    padding-top: 8px;
+    justify-content: flex-end;
+  }
+  .exp-table td::before {
+    content: attr(data-label);
+    font-size: 12px;
+    font-weight: 700;
+    color: #64748b;
+    text-align: left;
+    flex-shrink: 0;
+  }
+  .exp-cell-act::before {
+    margin-right: auto;
+  }
+}

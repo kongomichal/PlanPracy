@@ -19,6 +19,9 @@ const Store = {
   QUOTE_FORMS_KEY: 'muraven_quote_forms_v1',
   quoteForms: null,
 
+  EXPENSES_KEY: 'muraven_expenses_v1',
+  expenses: null,
+
   col() { return firebase.firestore().collection('days'); },
 
   load() {
@@ -26,6 +29,7 @@ const Store = {
     this.loadProjects();
     this.loadPeople();
     this.loadQuoteForms();
+    this.loadExpenses();
     if (CLOUD_ENABLED) { this.data = {}; return; } // dane przyjdą z chmury po zalogowaniu
     try {
       const raw = localStorage.getItem(this.KEY);
@@ -48,6 +52,7 @@ const Store = {
       let cloudReminders = null;
       let cloudProjects = null;
       let cloudPeople = null;
+      let cloudExpenses = null;
 
       snap.forEach(doc => {
         if (doc.id === '_reminders') {
@@ -56,6 +61,8 @@ const Store = {
           cloudProjects = doc.data();
         } else if (doc.id === '_people') {
           cloudPeople = doc.data();
+        } else if (doc.id === '_expenses') {
+          cloudExpenses = doc.data();
         } else if (!doc.id.startsWith('_')) {
           raw[doc.id] = doc.data();
         }
@@ -92,6 +99,13 @@ const Store = {
         this.savePeople();
       }
 
+      if (cloudExpenses && typeof cloudExpenses === 'object') {
+        this.expenses = this.normalizeExpenses(cloudExpenses);
+        localStorage.setItem(this.EXPENSES_KEY, JSON.stringify(this.expenses));
+      } else if (!cloudExpenses && this.expenses && firebase.auth && firebase.auth().currentUser) {
+        this.saveExpenses();
+      }
+
       onChange();
     }, (err) => { console.error(err); toast('Brak połączenia z bazą danych'); });
   },
@@ -105,6 +119,7 @@ const Store = {
       this.projectsMeta = null;
       this.peopleMeta = null;
       this.quoteForms = null;
+      this.expenses = null;
     }
   },
 
@@ -751,13 +766,131 @@ const Store = {
     return true;
   },
 
+  /* ---------- Wydatki / Spis finansów ---------- */
+  DEFAULT_EXPENSE_CARDS: ['Karta firmowa', 'Karta prywatna', 'Gotówka', 'Przelew'],
+  DEFAULT_EXPENSE_CATEGORIES: ['Materiały budowlane', 'Paliwo', 'Narzędzia i sprzęt', 'Transport / dostawa', 'Podwykonawcy / usługi', 'Biuro i opłaty', 'Inne'],
+
+  normalizeExpenses(raw) {
+    const cards = Array.isArray(raw?.cards) && raw.cards.length
+      ? [...new Set(raw.cards.map(c => String(c || '').trim()).filter(Boolean))]
+      : [...this.DEFAULT_EXPENSE_CARDS];
+    const categories = Array.isArray(raw?.categories) && raw.categories.length
+      ? [...new Set(raw.categories.map(c => String(c || '').trim()).filter(Boolean))]
+      : [...this.DEFAULT_EXPENSE_CATEGORIES];
+    const items = Array.isArray(raw?.items)
+      ? raw.items.filter(it => it && typeof it === 'object').map(it => ({
+          id: it.id || ('exp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+          date: String(it.date || dateKey(new Date())),
+          amount: Math.round((parseFloat(it.amount) || 0) * 100) / 100,
+          card: String(it.card || cards[0] || 'Karta firmowa').trim(),
+          project: String(it.project || 'Koszty ogólne (Firma)').trim(),
+          category: String(it.category || 'Inne').trim(),
+          note: String(it.note || '').trim(),
+          createdAt: Number(it.createdAt) || Date.now()
+        }))
+      : [];
+    return { cards, categories, items };
+  },
+
+  loadExpenses() {
+    try {
+      const raw = localStorage.getItem(this.EXPENSES_KEY);
+      if (raw) {
+        this.expenses = this.normalizeExpenses(JSON.parse(raw));
+        return this.expenses;
+      }
+    } catch (e) { console.error('Błąd odczytu wydatków', e); }
+    this.expenses = this.normalizeExpenses({});
+    if (!CLOUD_ENABLED) {
+      this.saveExpenses();
+    }
+    return this.expenses;
+  },
+
+  saveExpenses() {
+    if (!this.expenses) return;
+    localStorage.setItem(this.EXPENSES_KEY, JSON.stringify(this.expenses));
+    if (CLOUD_ENABLED && firebase.firestore && firebase.auth && firebase.auth().currentUser) {
+      this.col().doc('_expenses').set(JSON.parse(JSON.stringify(this.expenses)))
+        .catch((err) => console.error('Błąd zapisu wydatków w chmurze', err));
+    }
+  },
+
+  addExpense({ date, amount, card, project, category, note }) {
+    if (!this.expenses) this.loadExpenses();
+    const item = {
+      id: 'exp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+      date: date || dateKey(new Date()),
+      amount: Math.round((parseFloat(amount) || 0) * 100) / 100,
+      card: String(card || '').trim() || this.expenses.cards[0] || 'Karta firmowa',
+      project: String(project || '').trim() || 'Koszty ogólne (Firma)',
+      category: String(category || '').trim() || 'Inne',
+      note: String(note || '').trim(),
+      createdAt: Date.now()
+    };
+    this.expenses.items.unshift(item);
+    this.saveExpenses();
+    return item;
+  },
+
+  updateExpense(id, fields) {
+    if (!this.expenses) this.loadExpenses();
+    const item = this.expenses.items.find(x => x.id === id);
+    if (!item) return null;
+    if (fields.date !== undefined) item.date = fields.date;
+    if (fields.amount !== undefined) item.amount = Math.round((parseFloat(fields.amount) || 0) * 100) / 100;
+    if (fields.card !== undefined) item.card = String(fields.card || '').trim();
+    if (fields.project !== undefined) item.project = String(fields.project || '').trim();
+    if (fields.category !== undefined) item.category = String(fields.category || '').trim();
+    if (fields.note !== undefined) item.note = String(fields.note || '').trim();
+    this.saveExpenses();
+    return item;
+  },
+
+  deleteExpense(id) {
+    if (!this.expenses) this.loadExpenses();
+    this.expenses.items = this.expenses.items.filter(x => x.id !== id);
+    this.saveExpenses();
+    return true;
+  },
+
+  clearExpenses() {
+    if (!this.expenses) this.loadExpenses();
+    this.expenses.items = [];
+    this.saveExpenses();
+    return true;
+  },
+
+  addExpenseCard(name) {
+    const clean = String(name || '').trim();
+    if (!clean) return false;
+    if (!this.expenses) this.loadExpenses();
+    if (!this.expenses.cards.some(c => c.toLowerCase() === clean.toLowerCase())) {
+      this.expenses.cards.push(clean);
+      this.saveExpenses();
+    }
+    return true;
+  },
+
+  addExpenseCategory(name) {
+    const clean = String(name || '').trim();
+    if (!clean) return false;
+    if (!this.expenses) this.loadExpenses();
+    if (!this.expenses.categories.some(c => c.toLowerCase() === clean.toLowerCase())) {
+      this.expenses.categories.push(clean);
+      this.saveExpenses();
+    }
+    return true;
+  },
+
   exportJson() {
     return JSON.stringify({
       days: this.data,
       reminders: this.reminders || this.loadReminders(),
       projectsMeta: this.projectsMeta || this.loadProjects(),
       peopleMeta: this.peopleMeta || this.loadPeople(),
-      quoteForms: this.quoteForms || this.loadQuoteForms()
+      quoteForms: this.quoteForms || this.loadQuoteForms(),
+      expenses: this.expenses || this.loadExpenses()
     }, null, 2);
   },
 
@@ -788,6 +921,10 @@ const Store = {
       if (parsed.quoteForms && Array.isArray(parsed.quoteForms)) {
         this.quoteForms = parsed.quoteForms;
         this.saveQuoteForms();
+      }
+      if (parsed.expenses && typeof parsed.expenses === 'object') {
+        this.expenses = this.normalizeExpenses(parsed.expenses);
+        this.saveExpenses();
       }
     } else {
       this.replaceAll(this.normalize(parsed));
